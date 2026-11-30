@@ -128,7 +128,7 @@ function HomePage() {
               <p className="text-xs uppercase tracking-[0.2em] text-accent">Consultation</p>
               <h3 className="mt-3 font-serif text-3xl text-foreground">Entretien individuel</h3>
               <p className="mt-4 font-serif text-5xl text-foreground">
-                60 <span className="text-2xl text-muted-foreground">€</span>
+                65 <span className="text-2xl text-muted-foreground">€</span>
               </p>
               <p className="mt-3 text-sm text-muted-foreground">La durée des séances peut varier selon la situation clinique et les besoins du patient.</p>
             </div>
