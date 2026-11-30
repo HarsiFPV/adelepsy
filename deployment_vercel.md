@@ -20,7 +20,10 @@ Il ne faut donc pas définir `dist`, `public` ou `.vercel/output/static` comme O
 
 ## Variables d'environnement
 
-Aucune variable d'environnement n'est actuellement requise.
+Aucune variable personnalisée n'est requise pour le SEO. Dans les paramètres Vercel,
+laisser activée l'exposition automatique des variables système. Le serveur autorise
+l'indexation uniquement lorsque `VERCEL_ENV=production` et hors développement local.
+En preview, en local ou si la variable est absente, il renvoie `X-Robots-Tag: noindex`.
 
 Si des variables sont ajoutées plus tard, les renseigner dans :
 
@@ -40,29 +43,29 @@ Chaque push sur la branche de production déclenchera ensuite un nouveau déploi
 
 ## Domaine personnalisé
 
-Dans `Project Settings > Domains`, ajouter :
+Dans `Project Settings > Domains`, affecter le domaine officiel sans `www` à la
+production, tel que défini par `siteOrigin` dans `src/lib/seo.ts`. Configurer une
+redirection permanente (308 ou 301) directement vers ce domaine pour le sous-domaine
+`.vercel.app` de production et, s'il est configuré, pour l'alias `www`. Vérifier que
+la destination est atteinte en un saut, avec le chemin et les paramètres d'origine.
+Appliquer les enregistrements DNS indiqués par Vercel chez le fournisseur du domaine.
 
-```text
-adelepincemaille-psychologue.fr
-www.adelepincemaille-psychologue.fr
-```
-
-Choisir un domaine principal et rediriger l'autre vers celui-ci. Appliquer ensuite les
-enregistrements DNS indiqués par Vercel chez le fournisseur du nom de domaine.
-
-Le domaine de production doit rester cohérent avec :
-
-- `src/routes/sitemap[.]xml.ts`
-- `public/robots.txt`
+Pour chaque nouvelle page indexable, déclarer `staticData: { seo: {} }` sur sa route
+et ajouter ses URL publiques concrètes au sitemap. Pour une route dynamique, énumérer
+les enregistrements publiés depuis leur source de données. Si des paramètres sont
+nécessaires au contenu, les valider sur la route et les déclarer dans
+`seo.canonicalSearchKeys`. Le sitemap doit reprendre ces variantes si elles sont
+indexables. Le domaine canonique provient toujours de `siteOrigin`.
 
 ## Vérification avant déploiement
 
 Depuis PowerShell :
 
 ```powershell
-cd D:\0_dev\adelepsy
+cd D:\0_dev\3_divers\adelepsy
 npm.cmd install
 npm.cmd run build
+npm.cmd run test:seo
 ```
 
 Après le déploiement, vérifier :
@@ -70,9 +73,15 @@ Après le déploiement, vérifier :
 - `/`
 - `/rendez-vous`
 - `/sitemap.xml`
-- l'affichage et la réservation complète dans Cal.eu
+- `/robots.txt`
+- la redirection des alias, par exemple avec `/rendez-vous?utm_source=test`
+- le header `X-Robots-Tag: noindex` d'une preview et son absence sur le domaine officiel
 - les liens téléphone et email
 - le rendu sur mobile
+
+Dans Google Search Console, soumettre `/sitemap.xml` dans la propriété officielle,
+puis inspecter les deux pages publiques pour comparer les URL canoniques déclarées
+avec celles sélectionnées par Google après recrawl.
 
 ## Déploiement avec la CLI
 

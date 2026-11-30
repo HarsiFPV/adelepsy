@@ -7,6 +7,7 @@ import adelePortrait from "@/assets/adele-portrait.jpg";
 import { ContactCard } from "@/components/contact-card";
 
 export const Route = createFileRoute("/")({
+  staticData: { seo: {} },
   head: () => ({
     meta: [
       { title: "Adèle PINCEMAILLE — Psychologue clinicienne à Vendenheim" },

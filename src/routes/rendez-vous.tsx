@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Mail, MessageSquare, Phone } from "lucide-react";
 
 export const Route = createFileRoute("/rendez-vous")({
+  staticData: { seo: {} },
   head: () => ({
     meta: [
       { title: "Prendre rendez-vous — Adèle Pincemaille, Psychologue" },

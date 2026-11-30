@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -11,6 +12,7 @@ import {
 import appCss from "../styles.css?url";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { canonicalUrl } from "@/lib/seo";
 
 function NotFoundComponent() {
   return (
@@ -97,10 +99,25 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: React.ReactNode }) {
+  const canonical = useRouterState({
+    select: ({ matches, statusCode }) => {
+      const page = matches.at(-1);
+      const seo = page?.staticData.seo;
+      if (!page || !seo || statusCode !== 200) return undefined;
+      return canonicalUrl(page.pathname, page.search, seo.canonicalSearchKeys);
+    },
+  });
+
   return (
     <html lang="fr">
       <head>
         <HeadContent />
+        {canonical && (
+          <>
+            <link rel="canonical" href={canonical} />
+            <meta property="og:url" content={canonical} />
+          </>
+        )}
       </head>
       <body>
         {children}
